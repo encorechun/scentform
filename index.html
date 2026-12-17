@@ -210,12 +210,26 @@ aside{margin:0}
 h1{font-size:20px}
 #list .accord{grid-template-columns:1.55fr 1fr 22px;gap:6px}
 }
+
+#library,#exports{position:absolute;top:100%;bottom:auto;margin:0;padding:4px;background:white;color:black;border:1px solid black;border-radius:3px;box-shadow:0 8px 20px #0002;z-index:10;width:min(182px,100%)}
+#library{overflow-y:auto;overscroll-behavior:contain;max-height:min(430px,48dvh)}
+#lib{display:block}
+#library .chip,#exports button{display:flex;align-items:center;justify-content:flex-start;width:100%;gap:10px;min-height:36px;border:0;border-radius:1px;padding:0 10px;font:12px var(--mono)}
+#library .chip.sel:after{content:"✓";margin-left:auto}
+#library .chip:hover:not(.sel),#exports button:hover{background:#eee}
+#library .chip.sel:hover{background:#333}
+#library button:focus-visible,#exports button:focus-visible{outline-offset:-2px}
+#exportBox{position:relative}
+#exports{right:0;width:180px}
+#exports button:after{content:"↓";margin-left:auto}
+@media(pointer:coarse){#library .chip,#exports button{min-height:44px}}
 </style>
 </head>
 <body>
 <header>
  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Scentform</div>
- <button id="exp" class="pill solid">Export PNG <span class="sym" aria-hidden="true">↓</span></button>
+ <div id="exportBox"><button id="exp" class="pill solid" aria-expanded="false" aria-controls="exports">Export PNG <span class="sym" aria-hidden="true">↓</span></button>
+ <div id="exports" hidden><button id="imageOnly">Image only</button><button id="fullCard">Full card</button></div></div>
 </header>
 <main>
  <aside>
@@ -501,10 +515,17 @@ const picker=$('picker'),panel=$('library'),choices=new Map();
 let active=-1,leaveTimer;
 function showFamily(i){
  clearTimeout(leaveTimer);
+ const changed=active!==i;
  active=i;
  panel.hidden=i<0;
  tabs.forEach((tab,j)=>tab.setAttribute('aria-expanded',String(i===j)));
  choices.forEach((btn,a)=>btn.hidden=a.cat!==CATS[i]);
+ if(i>=0){
+  const tab=tabs[i];
+  panel.style.left=Math.max(0,Math.min(picker.clientWidth-panel.offsetWidth,tab.offsetLeft+(tab.offsetWidth-panel.offsetWidth)/2))+'px';
+  panel.style.maxHeight=Math.max(132,Math.min(448,innerHeight-picker.getBoundingClientRect().bottom-12))+'px';
+  if(changed)panel.scrollTop=0;
+ }
 }
 const tabs=CATS.map((cat,i)=>{
  const tab=document.createElement('button');
@@ -531,7 +552,7 @@ for(const a of A){
   ui();render();
   if(a.value){
    const row=$('list').querySelector('[data-id="'+a.id+'"]');
-   if($('list').scrollHeight>$('list').clientHeight)row.scrollIntoView({block:'nearest'});
+   if(matchMedia('(min-width:801px)').matches&&$('list').scrollHeight>$('list').clientHeight)row.scrollIntoView({block:'nearest'});
   }
  };
  choices.set(a,btn);$('lib').append(btn);
@@ -563,7 +584,66 @@ $('saveForm').onsubmit=e=>{
  if(!writeSaved()){alert('This browser could not save the scent.');return;}
  state.savedId=item.id;state.name=name;state.preset=-1;$('saveDialog').close();meta();
 };
-$('exp').addEventListener('click',function(){if($('cv').width!==1000)render();$('cv').toBlob(function(blob){var link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=(state.name?state.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-':'scentform-')+'field-'+String(state.seed).padStart(3,'0')+'.png';link.click();setTimeout(function(){URL.revokeObjectURL(link.href);},1000);});});
+const exportBox=$('exportBox'), exp=$('exp'), exportsPanel=$('exports');
+function setExport(open){
+ exportsPanel.hidden=!open||exp.disabled;
+ exp.setAttribute('aria-expanded',String(!exportsPanel.hidden));
+}
+exp.onclick=()=>setExport(exportsPanel.hidden);
+exportBox.onkeydown=e=>{
+ if(e.key==='Escape'){setExport(false);exp.focus()}
+ if(e.target===exp&&e.key==='ArrowDown'){e.preventDefault();setExport(true);$('imageOnly').focus()}
+};
+for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+ if(!exportBox.contains(e.target))setExport(false);
+});
+function cardCanvas(image){
+ const card=document.createElement('canvas');
+ card.width=1060;card.height=1710;
+ const ctx=card.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,1060,1710);
+ ctx.save();ctx.translate(30,30);
+ ctx.beginPath();ctx.roundRect(0,0,1000,1250,30);ctx.clip();
+ ctx.clip(new Path2D('M0 56H168L224 0H1000V1194H820L764 1250H0Z'));
+ ctx.drawImage(image,0,0);ctx.restore();
+ ctx.fillStyle='#080808';
+ ctx.font='23px "DM Mono", monospace';
+ ctx.fillText($('no').textContent,32,65,162);
+ ctx.textAlign='right';ctx.fillText($('plateCount').textContent,1028,1269,174);
+ ctx.textAlign='left';
+ const title=$('pname').textContent.toUpperCase();
+ let size=68;
+ do{ctx.font='bold '+size--+'px Arial,sans-serif'}while(ctx.measureText(title).width>1000&&size>28);
+ ctx.fillText(title,30,1362,1000);
+ ctx.fillRect(30,1384,1000,2);
+ ctx.font='26px "DM Mono", monospace';ctx.fillText($('lead').textContent,30,1425,1000);
+ bins.forEach((row,i)=>{
+  const y=1446+i*58;
+  ctx.fillStyle='#ccc';ctx.fillRect(30,y,1000,1);ctx.fillRect(350,y,1,58);
+  ctx.fillStyle='#080808';
+  ctx.font=(row.classList.contains('lead')?'bold ':'')+'24px "DM Mono", monospace';
+  ctx.fillText(CATS[i].toUpperCase(),30,y+37);ctx.font='22px monospace';ctx.fillText(forms[i],190,y+37);
+  ctx.fillText(row.querySelector('b').textContent,370,y+37);
+  ctx.fillRect(590,y+35,430,2);
+  ctx.fillRect(581+4.3*parseFloat(row.style.getPropertyValue('--share')),y+18,18,18);
+ });
+ return card;
+}
+function downloadPNG(full){
+ setExport(false);exp.focus();
+ if(exp.disabled)return;
+ if($('cv').width!==1000)render();
+ const canvas=full?cardCanvas($('cv')):$('cv');
+ const name=($('pname').textContent.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,48)||'scentform')+'-field-'+String(state.seed).padStart(3,'0')+(full?'-card':'')+'.png';
+ canvas.toBlob(blob=>{
+  if(!blob)return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ },'image/png');
+}
+$('imageOnly').onclick=()=>downloadPNG(false);
+$('fullCard').onclick=()=>downloadPNG(true);
 A.forEach(a=>a.value=PRESETS[0].v[a.id]||0);
 ui();render();window.__scentform={accords:A,state:state,render:render,ui:ui,presets:PRESETS};
 })();
