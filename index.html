@@ -29,7 +29,7 @@ button:hover{border-color:var(--ink)}
 .sym{font:18px/1 Arial}
 main{display:grid;grid-template-columns:clamp(408px,32vw,490px) 1fr;height:calc(100dvh - 66px);min-height:440px}
 aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--ink)}
-.start,.heading,.bottom{padding:18px var(--pad);flex:none}
+.start,.heading{padding:18px var(--pad);flex:none}
 .start{border-bottom:1px solid var(--line)}
 .saved-block{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
 .saved-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -66,13 +66,18 @@ input[type=range]{display:block;appearance:none;width:100%;height:24px;backgroun
 input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
 input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
 input[type=range]:hover::-webkit-slider-thumb{background:var(--c)}
-.bottom{position:relative;border-top:1px solid var(--line);padding-block:15px}
-#open{width:100%;font-size:14px;padding:11px}
-#open:hover,.regen:hover{background:#e8ebdf}
-.picker-panel{position:absolute;z-index:8;left:var(--pad);right:var(--pad);bottom:calc(100% - 1px);max-height:min(62dvh,570px);overflow:auto;padding:18px;background:var(--paper);border:1px solid var(--ink);box-shadow:0 -14px 34px #1b24191c;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility .16s}
-.bottom:hover .picker-panel,.bottom:focus-within .picker-panel,.bottom.open .picker-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.picker-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.picker-head small{font-size:9px}
+.regen:hover{background:#e8ebdf}
+#picker{position:relative;margin:0 var(--pad) 12px;flex:none}
+#families{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #b8beb4;border-radius:10px;overflow:hidden}
+.family{font-size:12px;gap:5px;min-height:42px}
+.family+.family{border-left:1px solid var(--line)}
+.family[aria-expanded=true]{background:var(--ink);color:white}
+.family:focus-visible{outline-offset:-3px}
+.family b{font:11px var(--mono);opacity:.8}
+#library{position:absolute;bottom:100%;width:100%;z-index:3;background:var(--paper);border:1px solid var(--ink);border-radius:12px;padding:15px;box-shadow:0 -6px 24px #17241414}
+#library .chips{margin:0}
+#library .chip{padding:7px 10px}
+#list:empty:before{content:"Select a family to add your first accord.";color:var(--muted);display:block;padding:18px 0;font-size:13px}
 dialog{margin:auto;padding:24px;width:min(510px,94vw);max-height:90dvh;border:1px solid var(--ink);color:inherit;background:var(--paper);overscroll-behavior:contain}
 dialog::backdrop{background:#151b163d}
 dialog .row{position:sticky;top:-24px;background:var(--paper);padding:14px 0;margin-top:-14px;border-bottom:1px solid var(--line)}
@@ -87,17 +92,18 @@ footer{width:min(100cqw,max(350px,calc((100cqh - 62px)*.8)));min-height:46px}
 .regen{border-color:#9fa699}
 @media(max-height:810px) and (min-width:801px){
 header{height:56px}main{height:calc(100dvh - 56px)}
-.start,.heading,.bottom{padding-block:10px}.presets{margin-top:7px}.accord{padding:3px 0 1px}input{height:20px}
+.start,.heading{padding-block:10px}.presets{margin-top:7px}.accord{padding:3px 0 1px}input{height:20px}
 }
 @media(max-width:800px){
 header{height:54px}.brand{font-size:20px}main{display:flex;flex-direction:column;height:auto}
 .visual{order:-1;height:clamp(315px,48dvh,570px);padding:14px;gap:6px;border-bottom:1px solid var(--ink);position:sticky;top:0;z-index:1}
 canvas{width:min(100cqw,calc((100cqh - 54px)*.8))}footer{width:min(100%,420px)}#pname{font-size:14px}.regen{padding-inline:10px}
-aside{border:0}.start,.heading,.bottom{padding-block:12px}#list{overflow:visible;flex:auto}.presets button{padding:7px 9px}
-.bottom{position:sticky;bottom:0;background:var(--paper)}#open{background:var(--ink);color:white}
+aside{border:0}.start,.heading{padding-block:12px}#list{overflow:visible;flex:auto}.presets button{padding:7px 9px}
+#library{position:static;margin-top:6px;box-shadow:none}
+.heading h1{font-size:22px}.count{display:block;margin:3px 0 0}.family{font-size:11px;gap:3px}
 .remove{width:34px;height:34px}input{height:30px}.chip{min-height:40px}
 }
-@media(max-height:560px){.visual,.bottom{position:static}}
+@media(max-height:560px){.visual{position:static}}
  .mapping{width:min(100cqw,max(410px,calc((100cqh - 158px)*.8)));flex:none}
 .maphead{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;margin-bottom:9px}
 #why{font-size:12px;text-decoration:underline;text-underline-offset:3px}
@@ -137,6 +143,7 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
 .maphead{font-size:12px;margin-bottom:6px}
 }
 @media(max-width:365px){.share div{flex-direction:column}.share span{font-size:9px}canvas{width:calc((100cqh - 165px)*.8)}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -148,14 +155,11 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
  <aside>
   <div class="start"><small>Presets</small><div id="presets" class="presets"></div><div class="saved-block"><div class="saved-head"><small>Saved scents</small><small id="savedEmpty" class="empty">None yet</small></div><div id="saved" class="saved-list"></div></div></div>
   <div class="row heading"><h1>Composition <span id="cnt" class="count" aria-live="polite"></span></h1><div class="heading-actions"><button id="clear">Clear</button><button id="shuf1" title="Random composition"><span class="sym" aria-hidden="true">⇄</span> Shuffle</button></div></div>
-  <div id="list"></div>
-  <div class="bottom" id="picker">
-   <div id="library" class="picker-panel" role="region" aria-labelledby="libtitle">
-    <div class="picker-head"><h2 id="libtitle">Accord library</h2><small>Click to add or remove</small></div>
-    <div id="lib"></div>
-   </div>
-   <button class="pill" id="open" aria-expanded="false" aria-controls="library"><span class="sym" aria-hidden="true">＋</span> Add accords</button>
+  <div id="picker">
+   <div id="families" role="group" aria-label="Accord families"></div>
+   <div id="library" hidden><div class="chips" id="lib"></div></div>
   </div>
+  <div id="list"></div>
  </aside>
  <section class="visual">
   <canvas id="cv" aria-label="Generated scent portrait" width="1000" height="1250"></canvas>
@@ -390,7 +394,7 @@ function meta(){
  const any=A.some(a=>a.value);
  updateMap();
  $('no').textContent=any?'Field '+String(state.seed).padStart(3,'0'):'Empty field';
- $('pname').textContent=any?(state.name||(state.preset>=0?PRESETS[state.preset].name:'Untitled scent')):'Start with the accord library';
+ $('pname').textContent=any?(state.name||(state.preset>=0?PRESETS[state.preset].name:'Untitled scent')):'Choose a family';
  $('exp').disabled=!any;$('shuf2').disabled=!any;$('clear').disabled=!any;$('saveScent').disabled=!any;$('rename').disabled=!any;
  $('saveScent').textContent=state.savedId?'Update scent':'Save scent';
  renderSaved();
@@ -405,7 +409,7 @@ function ui(){
  var acts=A.filter(function(a){return a.value>0;});$('cnt').textContent=acts.length?(acts.length+' '+(acts.length===1?'accord':'accords')):'No accords';
  var list=$('list');list.innerHTML='';
  acts.forEach(function(a){
-  var row=document.createElement('div');row.className='accord';row.style.setProperty('--c',a.color);
+  var row=document.createElement('div');row.className='accord';row.dataset.id=a.id;row.style.setProperty('--c',a.color);
   row.innerHTML='<div class="meta"><i class="dot"></i><div><span class="accord-name">'+a.name+'</span><span class="category">'+a.cat+'</span></div><output>'+a.value+'%</output></div>';
   var input=document.createElement('input');input.type='range';input.min=1;input.max=100;input.value=a.value;input.style.setProperty('--v',a.value+'%');input.setAttribute('aria-label',a.name+' intensity');
   const bin=bins[CATS.indexOf(a.cat)];
@@ -413,26 +417,62 @@ function ui(){
   input.onblur=()=>bin.classList.remove('editing');
   input.addEventListener('input',function(){a.value=+input.value;input.style.setProperty('--v',a.value+'%');row.querySelector('output').textContent=a.value+'%';schedule();});
   var remove=document.createElement('button');remove.className='remove';remove.textContent='×';remove.setAttribute('aria-label','Remove '+a.name);
-  remove.onclick=()=>{const index=acts.indexOf(a);a.value=0;state.preset=-1;ui();render();const next=list.children[Math.min(index,list.children.length-1)];(next?next.querySelector('input'):$('open')).focus({preventScroll:true});};
+  remove.onclick=()=>{const index=acts.indexOf(a);a.value=0;state.preset=-1;if(acts.length===1)resetIdentity();ui();render();const next=list.children[Math.min(index,list.children.length-1)];(next?next.querySelector('input'):tabs[CATS.indexOf(a.cat)]).focus({preventScroll:true});};
   row.firstChild.appendChild(remove);
   row.appendChild(input);list.appendChild(row);
  });
- var lib=$('lib');lib.innerHTML='';
- CATS.forEach(function(cat){
-  var group=document.createElement('div');group.className='library-group';group.innerHTML='<small>'+cat+'</small><div class="chips"></div>';
-  A.filter(function(a){return a.cat===cat;}).forEach(function(a){
-   var b=document.createElement('button');b.className='chip'+(a.value?' sel':'');b.style.setProperty('--c',a.color);b.innerHTML='<i></i>'+a.name;
-   b.setAttribute('aria-pressed',String(!!a.value));
-   b.dataset.accord=a.id;
-   b.onclick=()=>{a.value=a.value?0:40;state.preset=-1;ui();render();lib.querySelector('[data-accord="'+a.id+'"]').focus({preventScroll:true});};
-   group.lastChild.appendChild(b);
-  });lib.appendChild(group);
+ tabs.forEach((tab,i)=>tab.lastChild.textContent=acts.filter(a=>a.cat===CATS[i]).length);
+ choices.forEach((btn,a)=>{
+  btn.classList.toggle('sel',!!a.value);
+  btn.setAttribute('aria-pressed',String(!!a.value));
  });
  Array.prototype.forEach.call($('presets').children,function(b,i){b.classList.toggle('active',i===state.preset);b.setAttribute('aria-pressed',String(i===state.preset));});meta();
 }
-$('open').onclick=()=>{const open=!$('picker').classList.contains('open');$('picker').classList.toggle('open',open);$('open').setAttribute('aria-expanded',String(open));if(!open)$('open').blur();};
-$('clear').onclick=()=>{A.forEach(a=>a.value=0);state.preset=-1;resetIdentity();$('picker').classList.add('open');$('open').setAttribute('aria-expanded','true');ui();render();$('open').focus();};
-document.addEventListener('pointerdown',e=>{if(!$('picker').contains(e.target)){$('picker').classList.remove('open');$('open').setAttribute('aria-expanded','false');}});
+const picker=$('picker'),panel=$('library'),choices=new Map();
+let active=-1,leaveTimer;
+function showFamily(i){
+ clearTimeout(leaveTimer);
+ active=i;
+ panel.hidden=i<0;
+ tabs.forEach((tab,j)=>tab.setAttribute('aria-expanded',String(i===j)));
+ choices.forEach((btn,a)=>btn.hidden=a.cat!==CATS[i]);
+}
+const tabs=CATS.map((cat,i)=>{
+ const tab=document.createElement('button');
+ tab.className='family';
+ tab.innerHTML=cat+' <b></b>';
+ tab.setAttribute('aria-controls','library');
+ tab.setAttribute('aria-expanded','false');
+ tab.onpointerenter=e=>{if(e.pointerType==='mouse'&&!e.buttons)showFamily(i)};
+ tab.onclick=e=>{
+  showFamily(active===i&&e.pointerType==='touch'?-1:i);
+  if(!e.detail)$('lib').querySelector('button:not([hidden])').focus();
+ };
+ $('families').append(tab);
+ return tab;
+});
+for(const a of A){
+ const btn=document.createElement('button');
+ btn.className='chip';btn.style.setProperty('--c',a.color);
+ btn.innerHTML='<i></i>'+a.name;
+ btn.onclick=()=>{
+  a.value=a.value?0:40;
+  state.preset=-1;
+  if(!A.some(x=>x.value))resetIdentity();
+  ui();render();
+  if(a.value){
+   const row=$('list').querySelector('[data-id="'+a.id+'"]');
+   if($('list').scrollHeight>$('list').clientHeight)row.scrollIntoView({block:'nearest'});
+  }
+ };
+ choices.set(a,btn);$('lib').append(btn);
+}
+picker.onpointerenter=()=>clearTimeout(leaveTimer);
+picker.onpointerleave=e=>{if(e.pointerType==='mouse')leaveTimer=setTimeout(()=>showFamily(-1),170)};
+picker.onkeydown=e=>{if(e.key==='Escape'&&active>=0){tabs[active].focus();showFamily(-1)}};
+document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))showFamily(-1)});
+document.addEventListener('focusin',e=>{if(!picker.contains(e.target))showFamily(-1)});
+$('clear').onclick=()=>{A.forEach(a=>a.value=0);state.preset=-1;resetIdentity();showFamily(-1);ui();render()};
 PRESETS.forEach(function(p,i){var b=document.createElement('button');b.textContent=p.name;b.addEventListener('click',function(){$('list').scrollTop=0;state.preset=i;resetIdentity();A.forEach(function(a){a.value=p.v[a.id]||0;});ui();render();});$('presets').appendChild(b);});
 function randomComposition(){resetIdentity();var pool=A.slice().sort(function(){return Math.random()-.5;}).slice(0,5+Math.floor(Math.random()*4));A.forEach(function(a){a.value=pool.indexOf(a)>=0?28+Math.floor(Math.random()*70):0;});state.preset=-1;state.seed++;ui();render();}
 $('shuf1').addEventListener('click',randomComposition);
