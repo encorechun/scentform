@@ -38,8 +38,10 @@ small,.category{text-transform:uppercase;letter-spacing:.08em}
 .presets button{font-size:11.5px;padding:7px 11px}
 h1,h2{margin:0;font-size:28px;font-weight:500;letter-spacing:-1.3px;line-height:1.2}
 .heading{padding-bottom:12px}
-#shuf1{font-size:12px;min-height:32px}
-#shuf1:hover{text-decoration:underline}
+.heading-actions{display:flex;align-items:center;gap:16px}
+#shuf1,#clear{font-size:12px;min-height:32px}
+#shuf1:hover,#clear:hover{text-decoration:underline}
+#clear{color:var(--muted)}
 #list{flex:1;overflow-y:auto;scrollbar-width:thin;padding:0 var(--pad);min-height:0}
 .accord{border-top:1px solid var(--line);padding:7px 0 3px}
 .meta{gap:9px;min-height:28px}
@@ -55,16 +57,19 @@ input{display:block;appearance:none;width:100%;height:24px;background:linear-gra
 input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
 input::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
 input:hover::-webkit-slider-thumb{background:var(--c)}
-.bottom{border-top:1px solid var(--line);padding-block:15px}
+.bottom{position:relative;border-top:1px solid var(--line);padding-block:15px}
 #open{width:100%;font-size:14px;padding:11px}
 #open:hover,.regen:hover{background:#e8ebdf}
+.picker-panel{position:absolute;z-index:8;left:var(--pad);right:var(--pad);bottom:calc(100% - 1px);max-height:min(62dvh,570px);overflow:auto;padding:18px;background:var(--paper);border:1px solid var(--ink);box-shadow:0 -14px 34px #1b24191c;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility .16s}
+.bottom:hover .picker-panel,.bottom:focus-within .picker-panel,.bottom.open .picker-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.picker-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.picker-head small{font-size:9px}
 dialog{margin:auto;padding:24px;width:min(510px,94vw);max-height:90dvh;border:1px solid var(--ink);color:inherit;background:var(--paper);overscroll-behavior:contain}
 dialog::backdrop{background:#151b163d}
 dialog .row{position:sticky;top:-24px;background:var(--paper);padding:14px 0;margin-top:-14px;border-bottom:1px solid var(--line)}
-.library-group{margin-top:18px}
+.library-group{margin-top:16px}
 .chips{margin-top:8px}
 .chip{padding:8px 12px}
-#close{padding-inline:18px}
 .visual{min-width:0;min-height:0;background:#e6e9e1;padding:var(--pad);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;container-type:size}
 canvas{display:block;width:min(100cqw,calc((100cqh - 62px)*.8));height:auto;aspect-ratio:4/5;box-shadow:0 9px 28px #28332414}
 footer{width:min(100cqw,max(350px,calc((100cqh - 62px)*.8)));min-height:46px}
@@ -121,9 +126,15 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
 <main>
  <aside>
   <div class="start"><small>Presets</small><div id="presets" class="presets"></div></div>
-  <div class="row heading"><h1>Composition <span id="cnt" class="count"></span></h1><button id="shuf1" title="Random composition"><span class="sym" aria-hidden="true">⇄</span> Shuffle</button></div>
+  <div class="row heading"><h1>Composition <span id="cnt" class="count" aria-live="polite"></span></h1><div class="heading-actions"><button id="clear">Clear</button><button id="shuf1" title="Random composition"><span class="sym" aria-hidden="true">⇄</span> Shuffle</button></div></div>
   <div id="list"></div>
-  <div class="bottom"><button class="pill" id="open" aria-haspopup="dialog"><span class="sym" aria-hidden="true">＋</span> Add accords</button></div>
+  <div class="bottom" id="picker">
+   <div id="library" class="picker-panel" role="region" aria-labelledby="libtitle">
+    <div class="picker-head"><h2 id="libtitle">Accord library</h2><small>Click to add or remove</small></div>
+    <div id="lib"></div>
+   </div>
+   <button class="pill" id="open" aria-expanded="false" aria-controls="library"><span class="sym" aria-hidden="true">＋</span> Add accords</button>
+  </div>
  </aside>
  <section class="visual">
   <canvas id="cv" aria-label="Generated scent portrait" width="1000" height="1250"></canvas>
@@ -134,10 +145,6 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
   <footer><div><div id="pname"></div><small id="no"></small></div><button class="pill regen" id="shuf2"><span class="sym" aria-hidden="true">↻</span> Regenerate</button></footer>
  </section>
 </main>
-<dialog id="library" aria-labelledby="libtitle">
- <div class="row"><h2 id="libtitle">Accord library</h2><button id="close" class="pill solid" autofocus>Done</button></div>
- <div id="lib"></div>
-</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="row"><h2 id="guideTitle">How scent shapes the image</h2><button class="pill solid" id="dismiss" autofocus>Done</button></div>
  <p id="explain"></p>
@@ -180,8 +187,8 @@ function profile(acts){
   signature+=w*(hash(a.id)/4294967296-.5);
   temp+=w*(rgb(a.color)[0]-rgb(a.color)[2])/255;
  }
- const shares=weights.map(v=>v/sum);
- const mode=weights.indexOf(Math.max(...weights));
+ const shares=sum?weights.map(v=>v/sum):[0,0,0,0];
+ const mode=sum?weights.indexOf(Math.max(...weights)):0;
  return {shares,weights,mode,sum,signature,temp};
 }
 const forms=['Waves','Spirals','Folds','S-curves'];
@@ -193,9 +200,9 @@ const bins=CATS.map((cat,i)=>{
  return el;
 });
 function updateMap(){
- const {shares,mode,weights}=profile(A.filter(a=>a.value));
- const tied=weights.filter(x=>x===weights[mode]).length>1;
- $('lead').textContent=CATS[mode]+' leads · '+['Flowing waves','Spiral curves','Deep folds','Layered S-curves'][mode];
+ const acts=A.filter(a=>a.value),{shares,mode,weights}=profile(acts);
+ const tied=acts.length&&weights.filter(x=>x===weights[mode]).length>1;
+ $('lead').textContent=acts.length?CATS[mode]+' leads · '+['Flowing waves','Spiral curves','Deep folds','Layered S-curves'][mode]:'No accords selected';
  bins.forEach((el,i)=>{
   const pct=shares[i]*100;
   const digits=Math.round(pct*10)/10;
@@ -208,12 +215,12 @@ function updateMap(){
 $('why').onclick=()=>{
  const acts=A.filter(a=>a.value);
  const {mode,weights,sum}=profile(acts);
- $('explain').textContent=CATS[mode]+' sets the main shape and base palette. '+(updateMap()?'Ties go to the first family in the order below.':'It has the largest combined weight in this mix.');
+ $('explain').textContent=acts.length?CATS[mode]+' sets the main shape and base palette. '+(updateMap()?'Ties go to the first family in the order below.':'It has the largest combined weight in this mix.'):'Add an accord to begin. The four families below determine the visual behavior of the field.';
  $('math').replaceChildren();
  CATS.forEach((cat,i)=>{
   const parts=acts.filter(a=>a.cat===cat).map(a=>a.name+' '+a.value+'²');
   const row=document.createElement('div');
-  row.innerHTML='<strong>'+cat+' → '+forms[i]+'</strong><small>'+(parts.join(' + ')||'No active accords')+'</small><small>'+weights[i]+' ÷ '+sum+' ≈ '+bins[i].querySelector('b').textContent+'</small>';
+  row.innerHTML='<strong>'+cat+' → '+forms[i]+'</strong><small>'+(parts.join(' + ')||'No active accords')+'</small><small>'+weights[i]+' ÷ '+(sum||'—')+' ≈ '+bins[i].querySelector('b').textContent+'</small>';
   $('math').append(row);
  });
  $('colorNote').textContent=mode===3?'Natural uses the mix of accord identities and field number to blend its colors.':'The balance of red and blue in the accord colors shifts the palette, weighted by intensity squared.';
@@ -318,17 +325,27 @@ function paint(W,H,data,acts,seed){
 let timer=0;
 function render(quick=false){
  clearTimeout(timer);
- const cv=$('cv'),W=quick?320:1000,H=W*1.25;
+ const cv=$('cv'),W=quick?320:1000,H=W*1.25,acts=A.filter(a=>a.value);
  cv.width=W;cv.height=H;
- const ctx=cv.getContext('2d'),image=ctx.createImageData(W,H);
- paint(W,H,image.data,A.filter(a=>a.value),state.seed);
+ const ctx=cv.getContext('2d');
+ if(!acts.length){
+  ctx.fillStyle='#e1e5dd';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#646c62';ctx.font=(W*.035)+'px "DM Mono",monospace';ctx.textAlign='center';
+  ctx.fillText('ADD AN ACCORD TO BEGIN',W/2,H/2);
+  $('palette').style.background='#d1d6cc';
+  return;
+ }
+ const image=ctx.createImageData(W,H);
+ paint(W,H,image.data,acts,state.seed);
  ctx.putImageData(image,0,0);
  if(quick)timer=setTimeout(()=>render(),140);
 }
 function meta(){
+ const any=A.some(a=>a.value);
  updateMap();
- $('no').textContent='Field '+String(state.seed).padStart(3,'0');
- $('pname').textContent=state.preset>=0?PRESETS[state.preset].name:'Custom composition';
+ $('no').textContent=any?'Field '+String(state.seed).padStart(3,'0'):'Empty field';
+ $('pname').textContent=any?(state.preset>=0?PRESETS[state.preset].name:'Custom composition'):'Start with the accord library';
+ $('exp').disabled=!any;$('shuf2').disabled=!any;$('clear').disabled=!any;
 }
 var scheduled=0;
 function schedule(){
@@ -337,7 +354,7 @@ function schedule(){
 }
 function ui(){
  bins.forEach(el=>el.classList.remove('editing'));
- var acts=A.filter(function(a){return a.value>0;});$('cnt').textContent=String(acts.length).padStart(2,'0');
+ var acts=A.filter(function(a){return a.value>0;});$('cnt').textContent=acts.length?(acts.length+' '+(acts.length===1?'accord':'accords')):'No accords';
  var list=$('list');list.innerHTML='';
  acts.forEach(function(a){
   var row=document.createElement('div');row.className='accord';row.style.setProperty('--c',a.color);
@@ -347,9 +364,8 @@ function ui(){
   input.onfocus=()=>bin.classList.add('editing');
   input.onblur=()=>bin.classList.remove('editing');
   input.addEventListener('input',function(){a.value=+input.value;input.style.setProperty('--v',a.value+'%');row.querySelector('output').textContent=a.value+'%';schedule();});
-  var remove=document.createElement('button');remove.className='remove';remove.textContent='×';remove.disabled=acts.length===1;
-  remove.setAttribute('aria-label','Remove '+a.name);
-  remove.onclick=()=>{const index=acts.indexOf(a);a.value=0;state.preset=-1;ui();render();list.children[Math.min(index,acts.length-2)].querySelector('input').focus({preventScroll:true});};
+  var remove=document.createElement('button');remove.className='remove';remove.textContent='×';remove.setAttribute('aria-label','Remove '+a.name);
+  remove.onclick=()=>{const index=acts.indexOf(a);a.value=0;state.preset=-1;ui();render();const next=list.children[Math.min(index,list.children.length-1)];(next?next.querySelector('input'):$('open')).focus({preventScroll:true});};
   row.firstChild.appendChild(remove);
   row.appendChild(input);list.appendChild(row);
  });
@@ -358,7 +374,7 @@ function ui(){
   var group=document.createElement('div');group.className='library-group';group.innerHTML='<small>'+cat+'</small><div class="chips"></div>';
   A.filter(function(a){return a.cat===cat;}).forEach(function(a){
    var b=document.createElement('button');b.className='chip'+(a.value?' sel':'');b.style.setProperty('--c',a.color);b.innerHTML='<i></i>'+a.name;
-   b.setAttribute('aria-pressed',String(!!a.value));b.disabled=!!a.value&&acts.length===1;
+   b.setAttribute('aria-pressed',String(!!a.value));
    b.dataset.accord=a.id;
    b.onclick=()=>{a.value=a.value?0:40;state.preset=-1;ui();render();lib.querySelector('[data-accord="'+a.id+'"]').focus({preventScroll:true});};
    group.lastChild.appendChild(b);
@@ -366,9 +382,9 @@ function ui(){
  });
  Array.prototype.forEach.call($('presets').children,function(b,i){b.classList.toggle('active',i===state.preset);b.setAttribute('aria-pressed',String(i===state.preset));});meta();
 }
-$('open').onclick=()=>$('library').showModal();
-$('close').onclick=()=>$('library').close();
-$('library').onclick=e=>{if(e.target===$('library')&&((r)=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)($('library').getBoundingClientRect()))$('library').close();};
+$('open').onclick=()=>{const open=!$('picker').classList.contains('open');$('picker').classList.toggle('open',open);$('open').setAttribute('aria-expanded',String(open));if(!open)$('open').blur();};
+$('clear').onclick=()=>{A.forEach(a=>a.value=0);state.preset=-1;$('picker').classList.add('open');$('open').setAttribute('aria-expanded','true');ui();render();$('open').focus();};
+document.addEventListener('pointerdown',e=>{if(!$('picker').contains(e.target)){$('picker').classList.remove('open');$('open').setAttribute('aria-expanded','false');}});
 PRESETS.forEach(function(p,i){var b=document.createElement('button');b.textContent=p.name;b.addEventListener('click',function(){$('list').scrollTop=0;state.preset=i;A.forEach(function(a){a.value=p.v[a.id]||0;});ui();render();});$('presets').appendChild(b);});
 function randomComposition(){var pool=A.slice().sort(function(){return Math.random()-.5;}).slice(0,5+Math.floor(Math.random()*4));A.forEach(function(a){a.value=pool.indexOf(a)>=0?28+Math.floor(Math.random()*70):0;});state.preset=-1;state.seed++;ui();render();}
 $('shuf1').addEventListener('click',randomComposition);
