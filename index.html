@@ -44,7 +44,9 @@ h1,h2{margin:0;font-size:28px;font-weight:500;letter-spacing:-1.3px;line-height:
 .accord{border-top:1px solid var(--line);padding:7px 0 3px}
 .meta{gap:9px;min-height:28px}
 .dot,.chip i{height:9px;width:9px;display:inline-block;background:var(--c);border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
-.category{font-size:9px;letter-spacing:.04em}
+.category{margin-left:9px;font-size:10px;letter-spacing:.04em}
+.count{margin-left:6px;letter-spacing:0;font-size:12px}
+@media(min-width:801px) and (min-height:860px){.accord{padding:11px 0 7px}}
 output{margin-left:auto;color:var(--ink);font-size:12px}
 .remove{width:28px;height:28px;margin-right:-7px;font:18px Arial;color:var(--muted)}
 .remove:hover{color:var(--ink);background:#e8ebe3;border-radius:50%}
@@ -275,7 +277,7 @@ function ui(){
 }
 $('open').onclick=()=>$('library').showModal();
 $('close').onclick=()=>$('library').close();
-$('library').onclick=e=>{if(e.target===$('library')&&!$('library').matches(':hover'))$('library').close();};
+$('library').onclick=e=>{if(e.target===$('library')&&((r)=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)($('library').getBoundingClientRect()))$('library').close();};
 PRESETS.forEach(function(p,i){var b=document.createElement('button');b.textContent=p.name;b.addEventListener('click',function(){$('list').scrollTop=0;state.preset=i;A.forEach(function(a){a.value=p.v[a.id]||0;});ui();render();});$('presets').appendChild(b);});
 function randomComposition(){var pool=A.slice().sort(function(){return Math.random()-.5;}).slice(0,5+Math.floor(Math.random()*4));A.forEach(function(a){a.value=pool.indexOf(a)>=0?28+Math.floor(Math.random()*70):0;});state.preset=-1;state.seed++;ui();render();}
 $('shuf1').addEventListener('click',randomComposition);
