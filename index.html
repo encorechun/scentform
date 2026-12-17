@@ -144,6 +144,72 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
 }
 @media(max-width:365px){.share div{flex-direction:column}.share span{font-size:9px}canvas{width:calc((100cqh - 165px)*.8)}}
 [hidden]{display:none!important}
+/* Specimen sheet */
+:root{--paper:#fff;--ink:#101010;--line:#d2d2d2;--muted:#636363;--pad:24px}
+body{background:#090909;color:var(--ink)}
+header{color:white;padding-inline:22px;border-bottom:1px solid #383838}
+.brand{font-weight:600;letter-spacing:-1.4px}
+.pill,.chip,.presets button,.saved-item,#families,#library,dialog{border-radius:3px;border-color:#aaa}
+#exp{background:white;color:black;border-color:white}
+#exp:hover{background:#ddd}
+aside{background:white;margin:16px 0 16px 16px;border:0}
+main{grid-template-columns:clamp(430px,35vw,536px) 1fr}
+h1,h2,.brand,#pname{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;text-transform:uppercase}
+h1{font-size:23px;letter-spacing:-1px}
+h2{font-size:22px}
+.count{font-size:10px;text-transform:none}
+.start{border-color:#111}
+.start small,.family,.heading-actions,.accord-name,.picker-panel,.presets button,.saved-item button,.pill,.chip{font:11px var(--mono)}
+.start small,.family,.accord-name,.pill{text-transform:uppercase}
+.family b{font-size:10px}
+.family:hover,.family[aria-expanded=true]{background:black;color:white}
+#families{border-color:#111}
+#library{box-shadow:0 -6px 18px #0001;border-color:#111}
+.dot,.chip i{border-radius:0}
+#list .accord{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) 22px;align-items:center;gap:10px;position:relative;padding:9px 0}
+.meta{gap:7px}
+.category{display:none}
+.remove{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;width:22px}
+output{font:11px var(--mono)}
+input[type=range]{height:26px;background:linear-gradient(#111,#111) center/100% 1px no-repeat}
+input[type=range]::-webkit-slider-thumb{border:0;border-radius:0;width:9px;height:10px;background:#111}
+input[type=range]::-moz-range-thumb{border:0;border-radius:0;width:9px;height:10px;background:#111}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--c);border:1px solid black}
+.visual{background:#090909;padding:16px;gap:12px;border:0;--sheet:min(100cqw, max(300px,calc((100cqh - 216px)*.8)))}
+.print{background:white;padding:12px;width:var(--sheet);flex:none}
+.plate{position:relative}
+.plate canvas{width:100%;height:auto;box-shadow:none;border-radius:13px;clip-path:polygon(0 24px,72px 24px,96px 0,100% 0,100% calc(100% - 24px),calc(100% - 77px) calc(100% - 24px),calc(100% - 101px) 100%,0 100%)}
+.plate small{position:absolute;z-index:1;color:black;font:10px var(--mono);letter-spacing:0}
+#no{left:1px;top:0}
+#plateCount{bottom:3px;right:1px}
+.title-button{width:100%;margin:10px 0 8px;justify-content:space-between}
+#pname{font-size:clamp(19px,3.6cqh,36px);line-height:1.1;letter-spacing:-.055em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapping{width:100%}
+.maphead{font-size:11px;border-top:1px solid black;padding-top:5px;margin-bottom:5px}
+#why{font-size:11px}
+.shares{display:flex;flex-direction:column;gap:0}
+.share{display:grid;grid-template-columns:32% 23% 1fr;align-items:center;gap:0;color:#111;border-top:1px solid #ddd;font:10px/21px var(--mono);text-transform:uppercase}
+.share div{flex-direction:row;align-items:center;padding-right:8px}
+.share span{grid-area:1/2;border-left:1px solid #ccc;padding-left:8px;font-size:10px;color:#595959;text-transform:none}
+.share b{font-size:10px}
+.share i{position:relative;background:black;height:1px;margin:0 4px}
+.share i:after{content:"";position:absolute;left:var(--share);bottom:0;width:7px;height:7px;background:black;transform:translateX(-50%)}
+.share.lead,.share.lead b{font-weight:bold}
+.footer-actions{width:var(--sheet);justify-content:space-between;color:white}
+.footer-actions button{border-color:#666;min-height:34px}
+.footer-actions button:hover{background:white;color:black}
+@media(min-width:801px) and (max-height:640px){main{min-height:640px}}
+@media(max-width:800px){
+aside{margin:0}
+.visual{position:relative;height:auto;container-type:inline-size;--sheet:min(100cqw,370px);padding:14px}
+#pname{font-size:22px}
+#saveScent,.regen{font-size:11px}#saveScent::before{content:none}
+.family{font-size:10px}
+.share{grid-template-columns:38% 25% 1fr}
+.share,.share b,.share span{font-size:9px}
+h1{font-size:20px}
+#list .accord{grid-template-columns:1.55fr 1fr 22px;gap:6px}
+}
 </style>
 </head>
 <body>
@@ -162,12 +228,14 @@ canvas{width:min(100cqw,calc((100cqh - 148px)*.8))}
   <div id="list"></div>
  </aside>
  <section class="visual">
-  <canvas id="cv" aria-label="Generated scent portrait" width="1000" height="1250"></canvas>
+  <article class="print">
+   <div class="plate"><small id="no"></small><canvas id="cv" aria-label="Generated scent portrait" width="1000" height="1250"></canvas><small id="plateCount"></small></div>
+   <button id="rename" class="title-button" aria-label="Name or rename this scent"><span id="pname"></span><span class="edit-mark" aria-hidden="true">✎</span></button>
   <div class="mapping">
    <div class="maphead"><strong id="lead"></strong><button id="why" aria-haspopup="dialog">How it works</button></div>
    <div id="shares" class="shares"></div>
   </div>
-  <footer><div><button id="rename" class="title-button" aria-label="Name or rename this scent"><span id="pname"></span><span class="edit-mark" aria-hidden="true">✎</span></button><small id="no"></small></div><div class="footer-actions"><button class="pill" id="saveScent">Save scent</button><button class="pill regen" id="shuf2"><span class="sym" aria-hidden="true">↻</span> Regenerate</button></div></footer>
+  </article><div class="footer-actions"><button class="pill" id="saveScent">Save scent</button><button class="pill regen" id="shuf2"><span class="sym" aria-hidden="true">↻</span> Regenerate</button></div>
  </section>
 </main>
 <dialog id="saveDialog" aria-labelledby="saveTitle">
@@ -393,6 +461,7 @@ function render(quick=false){
 function meta(){
  const any=A.some(a=>a.value);
  updateMap();
+ $('plateCount').textContent=$('cnt').textContent;
  $('no').textContent=any?'Field '+String(state.seed).padStart(3,'0'):'Empty field';
  $('pname').textContent=any?(state.name||(state.preset>=0?PRESETS[state.preset].name:'Untitled scent')):'Choose a family';
  $('exp').disabled=!any;$('shuf2').disabled=!any;$('clear').disabled=!any;$('saveScent').disabled=!any;$('rename').disabled=!any;
