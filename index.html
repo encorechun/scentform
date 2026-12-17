@@ -228,16 +228,19 @@ function paint(W,H,data,acts,seed){
    }else if(mode===2){
     line=v-.42*tanh(5*u+1.7*v+sin(phase))+.07*sweep;
    }else{
-    line=v-(.82+.14*n)*u+.31*tanh(6*u+sin(phase)+v*1.4)+.045*sweep;
+    line=v-(.82+.14*n)*u+.39*tanh(6*u+.52*sin(phase)+v*.65)+.045*sweep;
    }
-   // A shorter transverse fan displaces only the region near its caustic.
-   const cross=u+.2*sin(5*v+phase)+.26*v;
-   const gate=exp(-19*(v-.24*cos(phase))**2-5*(u+.28)**2);
-   const cut=(cross*8+50)%1;
-   const shift=gate*(cut-.5)*(.046+.16*w+.09*n)*(1-.72*f);
+   // A continuous shear bends the ridges without slicing across adjacent bands.
+   const cross=u+.16*sin(4*v+phase)+.24*v;
+   const gate=exp(-14*(v-.24*cos(phase))**2-4*(u+.22)**2);
+   const shift=gate*(.038+.055*w+.032*n)*(1-.58*f)*tanh(9*cross);
    const q=(line+shift)*freq+50+phase;
-   const t=q-floor(q),s=t-.5;
-   const bend=s*(.33+.22*mean+.15*sweep);
+   const t=q-floor(q);
+   // Refract along each fold. Its amplitude fades to zero at the pinch.
+   const neck=sin(4.6*u+2.1*v+phase+.45*sweep);
+   const taper=neck*neck;
+   const s=(t-.5)*(.08+.92*sqrt(taper));
+   const bend=s*(.39+.23*mean+.15*sweep);
    const a=u+bend*(.52+1.2*l+.35*n-.27*f)+shift;
    const b=v-s*(.13+.2*f)+.07*sin(6*u+phase)+shift;
    let value;
@@ -252,10 +255,10 @@ function paint(W,H,data,acts,seed){
     value=.95+1.65*tanh(7*(abs(b+.19*sin(6*a+phase))-.21))+.7*sweep+1.1*s;
    }else{
     const d=sqrt(a*a+b*b*1.19);
-    value=(d-.36*density)*11+1.05-.95*y+.42*sweep;
+    value=(d-.39*density)*14+.88-1.65*y+.42*sweep;
    }
    const edge=min(t,1-t);
-   const seam=exp(-edge*(42+36*abs(u)))*(.38+.62*clamp(1.5-radius*4));
+   const seam=exp(-edge*(42+36*abs(u)))*(.12+.88*clamp(1.28-radius*3.9))*(.52+.48*taper);
    value=clamp(value/3);
    value+=(1-2*value)*seam;
    const grain=(noise()+noise()-1)*(.085+.07*n+.21*value*(1-value));
