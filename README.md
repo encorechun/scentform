@@ -1,30 +1,36 @@
 # Scentform
 
-**Turn scent into visual form.** Scentform is a tiny browser app that turns a fragrance’s accords and their intensities into an abstract, iridescent “scent portrait.”
+**Turn scent into visual form.** Compose a fragrance and watch its colors, curves and folds change as you adjust the intensity of each accord.
 
-**▶ Try it: https://encorechun.github.io/scentform/**
+[Open Scentform ↗](https://encorechun.github.io/scentform/)
 
-![Scentform preview](preview.jpg)
+[![Forest After Rain, Midnight Greenhouse and Rose Amber rendered with the same field number](fields.svg)](https://encorechun.github.io/scentform/)
 
-## How it works
+## Compose a scent
 
-Pick a preset, or build a recipe from the accord library and drag the sliders to set each accord’s intensity. The portrait redraws instantly.
+Start with a preset or choose **Clear**. Hover over a family or tap it to open the list. Select accords to add or remove them, then drag the sliders to tune their intensity.
 
-Every accord becomes one unit in a vertical totem. Its category decides the shape and adds a light effect around the totem:
+**Shuffle** creates a new recipe. **Regenerate** keeps your recipe and changes the field number. The same recipe and field number reproduce the same portrait.
 
-| Category | Unit shape | Light effect |
-|---|---|---|
-| Fresh | four-point star | vertical waveforms running along the axis |
-| Floral | winged petal | a line-drawn rosette around the center |
-| Warm | spinning top | radiant rays and a glowing white core |
-| Natural | leaf | scattered glowing spores |
+## Read the card
 
-Proportions matter:
+Each family’s share is the sum of its squared intensities divided by the total across all accords. For example, with only Rose at 80 and Woody at 40, Floral gets 80% and Warm gets 20%. The leading family sets the main shape and base palette.
 
-- Intensities are rescaled within each recipe (weakest → 0, strongest → 1) and squared, so the dominant accords read as the main forms.
-- Each light effect’s strength follows its category’s share of the whole recipe, so a mostly-woody scent is mostly rays and a mostly-fresh scent is mostly waves.
+| Family | Main shape |
+| --- | --- |
+| Fresh | Flowing waves |
+| Floral | Spiral curves |
+| Warm | Deep folds |
+| Natural | Layered S-curves |
 
-Same recipe + same number = same image. Hit **Regenerate form** for a new arrangement, and **Export PNG** to download a 1000 × 1250 image.
+Select **How it works** to see the calculation for your current mix.
+
+## Save and export
+
+Name your scent and choose **Save scent** to keep the recipe in this browser. **Export PNG** offers two formats.
+
+- **Image only** — 1000 × 1250 px, artwork without labels
+- **Full card** — 1060 × 1710 px, artwork with the scent name, field number, accord count and family shares
 
 Accord names and colors follow the “main accords” used on [Fragrantica](https://www.fragrantica.com), so you can copy a perfume’s accord bars straight into the sliders.
 
