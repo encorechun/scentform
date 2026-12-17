@@ -223,6 +223,27 @@ h1{font-size:20px}
 #exports{right:0;width:180px}
 #exports button:after{content:"↓";margin-left:auto}
 @media(pointer:coarse){#library .chip,#exports button{min-height:44px}}
+/* Keep the editor subdued beside the white print. */
+aside{
+ --paper:#1b1b1b;--ink:#e4e3df;--muted:#aaa9a5;--line:#383838;
+ --edge:#656565;--selected:#d6d5d1;
+ background:var(--paper);color:var(--ink);scrollbar-color:var(--edge) var(--paper)
+}
+aside .start{border-color:#494949}
+aside .presets button,aside .saved-item,aside #families{border-color:var(--edge)}
+aside .presets button:hover,aside .saved-item:hover{border-color:var(--muted)}
+aside .presets button.active,aside .saved-item.active,
+aside .family:hover,aside .family[aria-expanded=true],#library .chip.sel{
+ background:var(--selected);color:#161616;border-color:var(--selected)
+}
+aside #library{background:#252525;color:var(--ink);border-color:var(--edge);box-shadow:0 8px 20px #0005}
+aside #library .chip:hover:not(.sel),aside .remove:hover{background:#404040}
+aside #library .chip.sel:hover{background:#efeeea}
+aside input[type=range]{background-image:linear-gradient(#858585,#858585)}
+aside input[type=range]::-webkit-slider-thumb{background-color:var(--ink)}
+aside input[type=range]::-moz-range-thumb{background-color:var(--ink)}
+aside input[type=range]:hover::-webkit-slider-thumb{background-color:var(--c);border-color:var(--ink)}
+aside :focus-visible{outline-color:#8eaaff}
 </style>
 </head>
 <body>
